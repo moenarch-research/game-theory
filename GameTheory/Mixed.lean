@@ -29,9 +29,8 @@ the payoff is the expected payoff. The probabilities are in an ordered field `R`
 * `Game.IsNash.weight_eq_zero`: a strategy that is strictly dominated by a mixed strategy is not
   used in a mixed equilibrium.
 
-Existence of mixed equilibria is proved for zero-sum games, in `GameTheory.ZeroSum`. The theorem of
-Nash for all finite games is not proved, because Mathlib has no fixed point theorem of Brouwer or
-Kakutani.
+That every finite game with real payoffs has a mixed equilibrium is Nash's theorem, proved in
+`GameTheory.Nash`. For zero-sum games `GameTheory.ZeroSum` has a proof by the minimax theorem.
 
 ## References
 

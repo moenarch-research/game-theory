@@ -1,8 +1,8 @@
 name = "GameTheory"
-version = "0.1.0"
+version = "0.2.0"
 description = "Finite strategic and extensive games"
-keywords = ["game theory", "Nash equilibrium", "minimax", "backward induction"]
-homepage = "https://github.com/moenarch-research/game-theory"
+keywords = ["game theory", "Nash equilibrium", "Brouwer fixed point theorem", "minimax", "backward induction"]
+homepage = "https://moenarch-research.github.io/game-theory/"
 license = "Apache-2.0"
 licenseFiles = ["LICENSE"]
 defaultTargets = ["GameTheory"]
