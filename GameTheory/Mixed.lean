@@ -56,18 +56,22 @@ section Expected
 variable (σ : ∀ i, StdSimplex R (S i)) {f g : (∀ i, S i) → R}
 
 omit [IsStrictOrderedRing R] in
+/-- The probabilities of all profiles add up to 1. -/
 theorem sum_prod_weights : ∑ s : ∀ i, S i, ∏ i, (σ i).weights (s i) = 1 := by
   rw [← Fintype.piFinset_univ, ← Finset.prod_univ_sum]
   simp
 
 omit [IsStrictOrderedRing R] in
+/-- The expected value of a constant is the constant. -/
 theorem expected_const (c : R) : expected σ (fun _ => c) = c := by
   rw [expected, ← Finset.sum_mul, sum_prod_weights, one_mul]
 
+/-- The expected value is monotone. -/
 theorem expected_mono (h : ∀ s, f s ≤ g s) : expected σ f ≤ expected σ g :=
   Finset.sum_le_sum fun s _ => mul_le_mul_of_nonneg_left (h s)
     (Finset.prod_nonneg fun i _ => (σ i).weights_nonneg _)
 
+/-- If `f` is smaller than `g` at every profile, then it has a smaller expected value. -/
 theorem expected_lt (h : ∀ s, f s < g s) : expected σ f < expected σ g := by
   have hw (s : ∀ i, S i) : 0 ≤ ∏ i, (σ i).weights (s i) :=
     Finset.prod_nonneg fun i _ => (σ i).weights_nonneg _
@@ -122,6 +126,7 @@ theorem expected_update_single (i : N) (a : S i) :
   · intro b _ hb; simp [hb.symm]
   · simp
 
+/-- If all players choose pure strategies, the expected value is the value at their profile. -/
 theorem expected_single (s : ∀ i, S i) :
     expected (fun i => (.single (s i) : StdSimplex R (S i))) f = f s := by
   classical
@@ -147,8 +152,10 @@ def mixed : Game N (fun i => StdSimplex R (S i)) R where
 variable {G} {σ : ∀ i, StdSimplex R (S i)}
 
 omit [IsStrictOrderedRing R] in
+/-- The payoff in the mixed extension is the expected payoff. -/
 theorem payoff_mixed (i : N) : G.mixed.payoff i σ = expected σ (G.payoff i) := rfl
 
+/-- On pure strategies the mixed extension has the payoffs of the game. -/
 theorem payoff_mixed_single (i : N) (s : ∀ i, S i) :
     G.mixed.payoff i (fun j => .single (s j)) = G.payoff i s := expected_single s
 
@@ -217,6 +224,7 @@ def StrictlyDominatesMixed (i : N) (τ : StdSimplex R (S i)) (b : S i) : Prop :=
   ∀ s : ∀ i, S i, G.payoff i (update s i b) < ∑ a, τ.weights a * G.payoff i (update s i a)
 
 omit [Fintype N] in
+/-- Dominance by a pure strategy is a case of dominance by a mixed one. -/
 theorem StrictlyDominates.mixed {i : N} {a b : S i} (h : G.StrictlyDominates i a b) :
     G.StrictlyDominatesMixed i (.single a) b := fun s => by
   classical

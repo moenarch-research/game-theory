@@ -110,10 +110,12 @@ def NoOneShotDeviation [LE R] : (t : GameTree N R) → t.Profile → Prop
     (∀ j, (next j).outcome (σ.2 j) p ≤ (next σ.1).outcome (σ.2 σ.1) p) ∧
       ∀ j, (next j).NoOneShotDeviation (σ.2 j)
 
+/-- A profile does not differ from itself. -/
 theorem DiffersOnlyAt.refl (i : N) : ∀ (t : GameTree N R) (σ : t.Profile), t.DiffersOnlyAt i σ σ
   | leaf _, _ => trivial
   | node _ next, σ => ⟨fun _ => rfl, fun j => refl i (next j) (σ.2 j)⟩
 
+/-- A profile agrees with itself. -/
 theorem AgreesAt.refl (i : N) : ∀ (t : GameTree N R) (σ : t.Profile), t.AgreesAt i σ σ
   | leaf _, _ => trivial
   | node _ next, σ => ⟨fun _ => rfl, fun j => refl i (next j) (σ.2 j)⟩
@@ -148,6 +150,8 @@ section Preorder
 
 variable [Preorder R]
 
+/-- If no player gains by a change at a single node, then no player gains by any change of the own
+choices. -/
 theorem NoOneShotDeviation.isNash : ∀ {t : GameTree N R} {σ : t.Profile},
     t.NoOneShotDeviation σ → t.IsNash σ
   | leaf _, _, _, _, _, _ => le_rfl
@@ -170,6 +174,7 @@ theorem oneShotDeviation_iff : ∀ {t : GameTree N R} {σ : t.Profile},
       exact h.1 p (j, σ.2) ⟨fun hp => (hp rfl).elim, fun j => .refl p _ _⟩
     · exact fun h => ⟨h.isNash, fun j => oneShotDeviation_iff.mpr (h.2 j)⟩
 
+/-- A subgame perfect equilibrium is a Nash equilibrium. -/
 theorem IsSubgamePerfect.isNash {t : GameTree N R} {σ : t.Profile} (h : t.IsSubgamePerfect σ) :
     t.IsNash σ := (oneShotDeviation_iff.mp h).isNash
 
@@ -186,6 +191,7 @@ def argmax : {k : ℕ} → (Fin (k + 1) → R) → Fin (k + 1)
     let j := (argmax fun i : Fin (k + 1) => f i.succ).succ
     if f j ≤ f 0 then 0 else j
 
+/-- The value of `f` at `argmax f` is the greatest one. -/
 theorem le_argmax : ∀ {k : ℕ} (f : Fin (k + 1) → R) (i : Fin (k + 1)), f i ≤ f (argmax f)
   | 0, f, i => by rw [Fin.fin_one_eq_zero i]; rfl
   | k + 1, f, i => by
@@ -203,6 +209,7 @@ def backwardInduction : (t : GameTree N R) → t.Profile
     (argmax fun j => (next j).outcome (next j).backwardInduction p,
       fun j => (next j).backwardInduction)
 
+/-- No player gains by a change at a single node of the profile found by backward induction. -/
 theorem noOneShotDeviation_backwardInduction :
     ∀ t : GameTree N R, t.NoOneShotDeviation t.backwardInduction
   | leaf _ => trivial
@@ -221,6 +228,7 @@ def leaves : GameTree N R → Set (N → R)
   | node _ next => ⋃ j, (next j).leaves
 
 omit [LinearOrder R] in
+/-- Every profile leads to a leaf. -/
 theorem outcome_mem_leaves : ∀ (t : GameTree N R) (σ : t.Profile), t.outcome σ ∈ t.leaves
   | leaf _, _ => rfl
   | node _ next, σ => Set.mem_iUnion.mpr ⟨σ.1, outcome_mem_leaves (next σ.1) (σ.2 σ.1)⟩
@@ -261,6 +269,7 @@ the own nodes matters. -/
 def strategicForm (t : GameTree N R) : Game N (fun _ => t.Profile) R where
   payoff i σ := t.outcome (t.merge σ) i
 
+/-- The merged profile follows the plan of player `i` at the nodes of player `i`. -/
 theorem agreesAt_merge (i : N) : ∀ (t : GameTree N R) (σ : N → t.Profile),
     t.AgreesAt i (σ i) (t.merge σ)
   | leaf _, _ => trivial

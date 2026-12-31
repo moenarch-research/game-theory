@@ -46,10 +46,12 @@ def matrixPayoff (A : m → n → ℝ) (x : StdSimplex ℝ m) (y : StdSimplex �
 
 variable (A : m → n → ℝ)
 
+/-- The expected payoff as the mean over the rows. -/
 theorem matrixPayoff_eq_sum_left (x : StdSimplex ℝ m) (y : StdSimplex ℝ n) :
     matrixPayoff A x y = ∑ i, x.weights i * ∑ j, y.weights j * A i j := by
   simp only [matrixPayoff, Finset.mul_sum, mul_assoc]
 
+/-- The expected payoff as the mean over the columns. -/
 theorem matrixPayoff_eq_sum_right (x : StdSimplex ℝ m) (y : StdSimplex ℝ n) :
     matrixPayoff A x y = ∑ j, y.weights j * ∑ i, x.weights i * A i j := by
   rw [matrixPayoff, Finset.sum_comm]
@@ -145,6 +147,7 @@ def pair (a : S 0) (b : S 1) : ∀ i, S i := Fin.cons a (Fin.cons b finZeroElim)
 
 @[simp] theorem pair_one (a : S 0) (b : S 1) : pair a b 1 = b := rfl
 
+/-- Every profile of two players is a pair. -/
 theorem pair_eta (s : ∀ i, S i) : pair (s 0) (s 1) = s := by
   funext i; fin_cases i <;> rfl
 
@@ -173,6 +176,7 @@ variable {R : Type*} [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
   {G : Game (Fin 2) S R}
 
 omit [LinearOrder R] [IsOrderedAddMonoid R] in
+/-- In a zero-sum game player `1` gets the negative of what player `0` gets. -/
 theorem IsZeroSum.payoff_one (h : G.IsZeroSum) (s : ∀ i, S i) :
     G.payoff 1 s = -G.payoff 0 s := (neg_eq_of_add_eq_zero_right (h s)).symm
 
@@ -217,6 +221,7 @@ theorem IsZeroSum.mixed (h : G.IsZeroSum) : G.mixed.IsZeroSum := fun σ => by
   simp only [payoff_mixed, expected, ← Finset.sum_add_distrib, ← mul_add, h _, mul_zero,
     Finset.sum_const_zero]
 
+/-- The expected payoffs of two players as those of a matrix. -/
 theorem payoff_mixed_pair (i : Fin 2) (x : StdSimplex ℝ (S 0)) (y : StdSimplex ℝ (S 1)) :
     G.mixed.payoff i (pair (S := fun i => StdSimplex ℝ (S i)) x y) =
       matrixPayoff (fun a b => G.payoff i (pair a b)) x y := by

@@ -38,18 +38,22 @@ noncomputable def ofSimplex (f : m → ℝ) (hf : f ∈ simplex m) : StdSimplex 
 @[simp] theorem weights_ofSimplex (f : m → ℝ) (hf : f ∈ simplex m) (i : m) :
     (ofSimplex f hf).weights i = f i := rfl
 
+/-- The weights of a distribution are in the simplex. -/
 theorem mem_simplex (x : StdSimplex ℝ m) : ⇑x.weights ∈ simplex m :=
   ⟨x.weights_nonneg, x.total_of_fintype⟩
 
+/-- There is a distribution on every finite type that is not empty. -/
 theorem simplex_nonempty [Nonempty m] : (simplex m).Nonempty :=
   ⟨_, mem_simplex (Classical.arbitrary (StdSimplex ℝ m))⟩
 
+/-- The simplex is convex. -/
 theorem convex_simplex : Convex ℝ (simplex m) := by
   rintro f ⟨hf, hf'⟩ g ⟨hg, hg'⟩ a b ha hb hab
   refine ⟨fun i => ?_, ?_⟩
   · exact add_nonneg (mul_nonneg ha (hf i)) (mul_nonneg hb (hg i))
   · simp [Finset.sum_add_distrib, ← Finset.mul_sum, hf', hg', hab]
 
+/-- The simplex is compact. -/
 theorem isCompact_simplex : IsCompact (simplex m) := by
   refine (isCompact_univ_pi fun _ : m => isCompact_Icc (a := (0 : ℝ)) (b := 1)).of_isClosed_subset
     ?_ fun f hf i _ => ⟨hf.1 i, ?_⟩

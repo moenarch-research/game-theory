@@ -91,10 +91,12 @@ def IsParetoOptimal (s : ∀ i, S i) : Prop := ∀ t, ¬ G.ParetoDominates t s
 
 variable {G}
 
+/-- Pareto dominance is transitive. -/
 theorem ParetoDominates.trans {s t u : ∀ i, S i} (h : G.ParetoDominates s t)
     (h' : G.ParetoDominates t u) : G.ParetoDominates s u :=
   ⟨fun i => (h'.1 i).trans (h.1 i), let ⟨i, hi⟩ := h.2; ⟨i, (h'.1 i).trans_lt hi⟩⟩
 
+/-- No profile Pareto dominates itself. -/
 theorem not_paretoDominates_self (s : ∀ i, S i) : ¬ G.ParetoDominates s s :=
   fun ⟨_, _, h⟩ => lt_irrefl _ h
 
@@ -118,14 +120,18 @@ section Preorder
 
 variable [Preorder R] {s : ∀ i, S i} {i : N} {a b c : S i}
 
+/-- A profile is an equilibrium iff every player gives a best response to the strategies of the
+others. -/
 theorem isNash_iff_isBestResponse : G.IsNash s ↔ ∀ i, G.IsBestResponse i s (s i) := by
   simp [IsNash, IsBestResponse]
 
+/-- A strict equilibrium is an equilibrium. -/
 theorem IsStrictNash.isNash (h : G.IsStrictNash s) : G.IsNash s := fun i b => by
   by_cases hb : b = s i
   · simp [hb]
   · exact (h i b hb).le
 
+/-- Strict dominance is transitive. -/
 theorem StrictlyDominates.trans (h : G.StrictlyDominates i a b) (h' : G.StrictlyDominates i b c) :
     G.StrictlyDominates i a c := fun s => (h' s).trans (h s)
 

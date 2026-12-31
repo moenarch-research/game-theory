@@ -225,6 +225,35 @@ example : ∀ s : Fin 4 → Bool, (roads.toGame (fun _ => Bool) fun _ f => {f}).
     ({i | s i = true} : Finset (Fin 4)).card ∈ ({2, 3} : Finset ℕ) := by
   decide +kernel
 
+/-- Rosenthal's potential by hand. If `k` of the drivers are on the first road, it is minus
+`1 + 2 + … + k` for this road and minus `3` for each of the others. -/
+example : ∀ s : Fin 4 → Bool, roads.potential (S := fun _ => Bool) (fun _ f => {f}) s =
+    ![-12, -10, -9, -9, -10] (Fin.ofNat 5 ({i | s i = true} : Finset (Fin 4)).card) := by
+  decide +kernel
+
+/-- It is not the sum of what the drivers get: with all four on the first road each of them pays 4,
+together 16, and the potential is -10. -/
+example : ∑ i, (roads.toGame (fun _ => Bool) fun _ f => {f}).payoff i (fun _ => true) = -16 ∧
+    roads.potential (S := fun _ => Bool) (fun _ f => {f}) (fun _ => true) = -10 := by
+  decide +kernel
+
+/-- Two players and three facilities, where a strategy uses two facilities, one or none. A facility
+costs its number of users, the third one twice as much. -/
+def triangle : Congestion (Fin 2) (Fin 3) ℤ := ⟨fun f k => if f = 2 then 2 * k else k⟩
+
+/-- The facilities of a strategy. -/
+def uses : Fin 3 → Finset (Fin 3) := ![{0, 1}, {1, 2}, ∅]
+
+/-- If player 0 uses `{0, 1}` and player 1 uses `{1, 2}`, the loads are 1, 2 and 1. Player 0 pays
+`1 + 2`, player 1 pays `2 + 2`, and the potential is minus `1 + (1 + 2) + 2`. A player who uses
+nothing pays nothing. -/
+example : List.ofFn (Congestion.load (N := Fin 2) (F := Fin 3) ![{0, 1}, {1, 2}]) = [1, 2, 1] ∧
+    List.ofFn (fun i => (triangle.toGame (fun _ => Fin 3) fun _ => uses).payoff i ![0, 1])
+      = [-3, -4] ∧
+    triangle.potential (S := fun _ => Fin 3) (fun _ => uses) ![0, 1] = -6 ∧
+    (triangle.toGame (fun _ => Fin 3) fun _ => uses).payoff 1 ![0, 2] = 0 := by
+  decide +kernel
+
 /-! ### Entry deterrence: a threat that is not credible -/
 
 /-- Player 0 stays out (move 0) or enters (move 1). If 0 enters, player 1 shares the market (move 0)
@@ -245,6 +274,38 @@ example : (Finset.univ.filter fun σ : entry.Profile => entry.IsSubgamePerfect �
     (Finset.univ.filter fun σ : entry.Profile => entry.IsNash σ).card = 2 := by
   decide +kernel
 
+/-- A plan for both nodes: the move of 0 at the root and the move of 1 below. -/
+def entryPlan (a b : Fin 2) : entry.Profile :=
+  (a, fun j => j.cases ⟨⟩ fun j => j.cases (b, fun j => j.cases ⟨⟩ fun j => j.cases ⟨⟩
+    fun j => j.elim0) fun j => j.elim0)
+
+/-- From two plans `merge` takes the root move of player 0 and the answer of player 1. -/
+example (σ : Fin 2 → entry.Profile) :
+    (entry.merge σ).1 = (σ 0).1 ∧ ((entry.merge σ).2 1).1 = ((σ 1).2 1).1 := ⟨rfl, rfl⟩
+
+/-- **The strategic form of entry deterrence** is the usual table. The move at the root in the plan
+of player 1, and the answer in the plan of player 0, do not matter. -/
+example : ∀ a b c d, List.ofFn (entry.strategicForm.payoff · ![entryPlan a b, entryPlan c d]) =
+    ![![[0, 2], [0, 2]], ![[1, 1], [-1, -1]]] a d := by
+  decide +kernel
+
+/-- Its equilibria are to enter and to share, and to stay out and to threaten to fight. -/
+example : ∀ a b c d, entry.strategicForm.IsNash ![entryPlan a b, entryPlan c d] ↔
+    (a = 1 ∧ d = 0) ∨ (a = 0 ∧ d = 1) := by
+  simp only [GameTree.isNash_strategicForm_iff]
+  decide +kernel
+
+/-- Two plans agree at the nodes of player 0 if the root move is the same, and differ only there if
+the answer is the same. -/
+example (a b c d : Fin 2) : (entry.AgreesAt 0 (entryPlan a b) (entryPlan c d) ↔ a = c) ∧
+    (entry.DiffersOnlyAt 0 (entryPlan a b) (entryPlan c d) ↔ b = d) := by
+  refine ⟨⟨fun h => h.1 rfl, fun h => ⟨fun _ => h, fun j => ?_⟩⟩, ?_⟩
+  · refine j.cases trivial fun j => j.cases ⟨fun h => absurd h (by decide), fun j => ?_⟩
+      fun j => j.elim0
+    exact j.cases trivial fun j => j.cases trivial fun j => j.elim0
+  · revert a b c d
+    decide +kernel
+
 /-! ### The repeated prisoner's dilemma -/
 
 /-- The payoffs 3, 2, 1, 0. -/
@@ -255,6 +316,24 @@ def standard : PrisonersDilemma :=
 example (δ : ℝ) (h0 : 0 ≤ δ) (h1 : δ < 1) :
     standard.game.IsSubgamePerfect δ PrisonersDilemma.grim ↔ 1 / 2 ≤ δ := by
   rw [standard.isSubgamePerfect_grim_iff h0 h1]
+  norm_num [standard]
+
+/-- Permanent defection is played in every round, whatever happened before, and gives 1 on average.
+-/
+example (δ : ℝ) (h0 : 0 ≤ δ) (h1 : δ < 1) (h : List (Fin 2 → Action)) (i : Fin 2) :
+    (∀ n, play PrisonersDilemma.alwaysDefect h n = fun _ => .defect) ∧
+      (standard.game.repeated δ h).payoff i PrisonersDilemma.alwaysDefect = 1 := by
+  refine ⟨fun _ => rfl, ?_⟩
+  change (1 - δ) * ∑' n, δ ^ n * (1 : ℝ) = 1
+  simp only [mul_one, tsum_geometric_of_lt_one h0 h1]
+  exact mul_inv_cancel₀ (by linarith)
+
+/-- For the discount factor 1/4 permanent defection is an equilibrium and the grim trigger is not.
+-/
+example : standard.game.IsSubgamePerfect (1 / 4) PrisonersDilemma.alwaysDefect ∧
+    ¬ standard.game.IsSubgamePerfect (1 / 4) PrisonersDilemma.grim := by
+  refine ⟨standard.isSubgamePerfect_alwaysDefect (by norm_num) (by norm_num), ?_⟩
+  rw [standard.isSubgamePerfect_grim_iff (by norm_num) (by norm_num)]
   norm_num [standard]
 
 /-- With the payoffs 4, 3, 1, 0 the bound is 1/3. -/

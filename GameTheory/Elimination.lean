@@ -75,13 +75,16 @@ def IsNashIn (T : ∀ i, Set (S i)) (s : ∀ i, S i) : Prop :=
 
 variable {G}
 
+/-- If all strategies are left, the equilibria among them are those of the game. -/
 theorem isNashIn_univ {s : ∀ i, S i} : G.IsNashIn (fun _ => Set.univ) s ↔ G.IsNash s := by
   simp [IsNashIn, IsNash]
 
+/-- If all strategies are left, dominance among them is strict dominance in the game. -/
 theorem dominatesIn_univ {i : N} {a b : S i} :
     G.DominatesIn (fun _ => Set.univ) i a b ↔ G.StrictlyDominates i a b := by
   simp [DominatesIn, StrictlyDominates]
 
+/-- Dominance stays when strategies are removed. -/
 theorem DominatesIn.mono {T T' : ∀ i, Set (S i)} {i : N} {a b : S i} (h : G.DominatesIn T i a b)
     (hT : ∀ i, T' i ⊆ T i) : G.DominatesIn T' i a b :=
   fun s hs => h s fun j => hT j (hs j)
