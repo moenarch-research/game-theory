@@ -163,6 +163,36 @@ example : matches3.Guarantees 1 {u | u 1 = 1} ∧ ¬ matches3.Guarantees 0 {u | 
   simp only [Set.mem_ofPred_eq, Set.mem_compl_iff] at h2 ⊢
   omega
 
+/-- Of several best moves backward induction takes the first one. -/
+example : GameTree.argmax ![1, 3, 3, 0] = 1 ∧ GameTree.argmax ![2, 2] = 0 ∧
+    GameTree.argmax ![0, 1, 2] = 2 := by decide
+
+/-! ### Weights -/
+
+/-- `(1/3, 2/3)` are the weights of a distribution. `(2, -1)` has a negative weight, and `(1, 1)`
+has the wrong sum. -/
+example : ![1 / 3, 2 / 3] ∈ simplex (Fin 2) ∧ ![2, -1] ∉ simplex (Fin 2) ∧
+    ![1, 1] ∉ simplex (Fin 2) := by
+  refine ⟨⟨fun i => ?_, by norm_num⟩, fun h => ?_, fun h => ?_⟩
+  · fin_cases i <;> norm_num
+  · have := h.1 1
+    norm_num at this
+  · have := h.2
+    norm_num at this
+
+/-- Between distributions and weights one can go in both directions without loss. -/
+example (x : StdSimplex ℝ (Fin 2)) : ofSimplex _ (mem_simplex x) = x := by
+  ext i
+  rfl
+
+example (f : Fin 2 → ℝ) (hf : f ∈ simplex (Fin 2)) : ⇑(ofSimplex f hf).weights = f := rfl
+
+/-- All weight on one element gives the lottery that is certain of it. -/
+example (i : Fin 2) (h : Pi.single i 1 ∈ simplex (Fin 2)) :
+    ofSimplex (Pi.single i 1) h = .single i := by
+  ext j
+  simp [Finsupp.single_apply, Pi.single_apply, eq_comm]
+
 /-! ### Repeated games -/
 
 /-- A history with a defection is not clean, whoever defected. -/

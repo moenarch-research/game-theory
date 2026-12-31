@@ -75,6 +75,7 @@ end Defs
 
 variable {G : Game N S R}
 
+/-- An exact potential is an ordinal potential. -/
 theorem IsExactPotential.isOrdinalPotential [AddCommGroup R] [PartialOrder R]
     [IsOrderedAddMonoid R] {P : (∀ i, S i) → R} (h : G.IsExactPotential P) :
     G.IsOrdinalPotential P := fun s i a => by
@@ -84,6 +85,7 @@ section Preorder
 
 variable [Preorder R] {Q : Type*} [Preorder Q] {P : (∀ i, S i) → Q}
 
+/-- An ordinal potential is a generalised ordinal potential. -/
 theorem IsOrdinalPotential.isGeneralizedOrdinalPotential (h : G.IsOrdinalPotential P) :
     G.IsGeneralizedOrdinalPotential P := fun s i a => (h s i a).mp
 
@@ -126,6 +128,7 @@ section LinearOrder
 
 variable [LinearOrder R] {Q : Type*} [Preorder Q] {P : (∀ i, S i) → Q}
 
+/-- A profile is an equilibrium iff no step of an improvement path starts at it. -/
 theorem isNash_iff_forall_not_improves {s : ∀ i, S i} :
     G.IsNash s ↔ ∀ t, ¬ G.Improves s t := by
   constructor
