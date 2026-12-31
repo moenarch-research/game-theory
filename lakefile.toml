@@ -1,0 +1,26 @@
+name = "GameTheory"
+version = "0.1.0"
+description = "Finite strategic and extensive games"
+keywords = ["game theory", "Nash equilibrium", "minimax", "backward induction"]
+homepage = "https://github.com/moenarch-research/game-theory"
+license = "Apache-2.0"
+licenseFiles = ["LICENSE"]
+defaultTargets = ["GameTheory"]
+testDriver = "GameTheoryTest"
+lintDriver = "batteries/runLinter"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "GameTheory"
+
+[[lean_lib]]
+name = "GameTheoryTest"
+globs = ["GameTheoryTest.+"]
