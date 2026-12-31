@@ -8,7 +8,11 @@ module
 public import GameTheory.Basic
 public import GameTheory.Elimination
 public import GameTheory.Extensive
+public import GameTheory.FixedPoint.Brouwer
+public import GameTheory.FixedPoint.Kuhn
 public import GameTheory.Mixed
+public import GameTheory.Nash
 public import GameTheory.Potential
 public import GameTheory.Repeated
+public import GameTheory.Simplex
 public import GameTheory.ZeroSum

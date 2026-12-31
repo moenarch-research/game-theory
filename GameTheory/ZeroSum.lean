@@ -5,8 +5,7 @@ Authors: Moritz Brantner
 -/
 module
 
-public import GameTheory.Mixed
-public import Mathlib.Analysis.Convex.StdSimplex
+public import GameTheory.Simplex
 public import Mathlib.Order.SaddlePoint
 public import Mathlib.Topology.Sion
 
@@ -56,38 +55,6 @@ theorem matrixPayoff_eq_sum_right (x : StdSimplex ℝ m) (y : StdSimplex ℝ n) 
   rw [matrixPayoff, Finset.sum_comm]
   simp only [Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
-
-/-- The set of weight functions of probability distributions on `m`. -/
-private def simplex (m : Type*) [Fintype m] : Set (m → ℝ) :=
-  {f | (∀ i, 0 ≤ f i) ∧ ∑ i, f i = 1}
-
-private noncomputable def ofSimplex (f : m → ℝ) (hf : f ∈ simplex m) : StdSimplex ℝ m where
-  weights := Finsupp.equivFunOnFinite.symm f
-  nonneg i := hf.1 i
-  total := by rw [Finsupp.sum_fintype _ _ fun _ => rfl]; exact hf.2
-
-private theorem mem_simplex (x : StdSimplex ℝ m) : ⇑x.weights ∈ simplex m :=
-  ⟨x.weights_nonneg, x.total_of_fintype⟩
-
-private theorem simplex_nonempty [Nonempty m] : (simplex m).Nonempty :=
-  ⟨_, mem_simplex (Classical.arbitrary (StdSimplex ℝ m))⟩
-
-private theorem convex_simplex : Convex ℝ (simplex m) := by
-  rintro f ⟨hf, hf'⟩ g ⟨hg, hg'⟩ a b ha hb hab
-  refine ⟨fun i => ?_, ?_⟩
-  · exact add_nonneg (mul_nonneg ha (hf i)) (mul_nonneg hb (hg i))
-  · simp [Finset.sum_add_distrib, ← Finset.mul_sum, hf', hg', hab]
-
-private theorem isCompact_simplex : IsCompact (simplex m) := by
-  refine (isCompact_univ_pi fun _ : m => isCompact_Icc (a := (0 : ℝ)) (b := 1)).of_isClosed_subset
-    ?_ fun f hf i _ => ⟨hf.1 i, ?_⟩
-  · have : simplex m = (⋂ i, {f | 0 ≤ f i}) ∩ {f | ∑ i, f i = 1} := by
-      ext f; simp [simplex]
-    rw [this]
-    exact (isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)).inter
-      (isClosed_eq (by fun_prop) continuous_const)
-  · rw [← hf.2]
-    exact Finset.single_le_sum (fun j _ => hf.1 j) (Finset.mem_univ i)
 
 /-- There is a pair of mixed strategies from which neither side gains by leaving: a saddle point of
 the expected payoff. -/
